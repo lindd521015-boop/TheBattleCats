@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>貓咪大戰爭非官方展示網</title>
     <link rel="icon" type="image/png" href="基本貓/0.png">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="stylesheet" href="theme-upgrade.css">
 </head>
 <body>
@@ -33,10 +33,15 @@
 
         <!-- Top Nav 固定頂部導覽列（整合全站選單 + 主題切換 + 收藏篩選） -->
         <div id="top-nav">
-            <ul class="menu">
+            <button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="main-nav-menu" aria-label="開啟主選單">
+                <span class="hamburger-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="mobile-menu-label">選單</span>
+            </button>
+            <ul class="menu" id="main-nav-menu">
                 <li><a href="#" data-nav="home" class="nav-active" onclick="switchContent('home'); return false;">🏠 首頁圖鑑</a></li>
-                <li><a href="#" data-nav="cats" onclick="switchContent('cats'); return false;">🐱 貓咪分類 ▾</a>
+                <li class="has-submenu"><a href="#" data-nav="cats" onclick="return handleMobileSubmenuClick(event, this, 'cats');">🐱 貓咪分類 ▾</a>
                     <ul class="submenu">
+                        <li class="mobile-only-subitem"><a href="#" onclick="switchContent('cats'); return false;">📋 分類總覽頁</a></li>
                         <li><a href="#" onclick="jumpToRarityInSite('基本貓'); return false;">基本貓咪</a></li>
                         <li><a href="#" onclick="jumpToRarityInSite('EX貓'); return false;">EX貓咪</a></li>
                         <li><a href="#" onclick="jumpToRarityInSite('稀有貓'); return false;">稀有貓咪</a></li>
@@ -48,7 +53,7 @@
                 <li><a href="#" data-nav="enemies" onclick="switchContent('enemies'); return false;">👾 敵人圖鑑</a></li>
                 <li><a href="#" data-nav="gacha" onclick="switchContent('gacha'); return false;">🎰 貓咪扭蛋</a></li>
                 <li><a href="#" data-nav="materials" onclick="switchContent('materials'); return false;">🗺️ 關卡資訊</a></li>
-                <li><a href="#" onclick="return false;">📺 外部資源 ▾</a>
+                <li class="has-submenu"><a href="#" onclick="return handleMobileSubmenuClick(event, this, null);">📺 外部資源 ▾</a>
                     <ul class="submenu">
                         <li><a href="https://battlecats.club/" target="_blank">官方最新消息 ↗</a></li>
                         <li><a href="https://www.youtube.com/@%E3%81%AB%E3%82%83%E3%82%93%E3%81%93%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%AA%E5%85%AC%E5%BC%8F%E3%83%81%E3%83%A3%E3%83%B3%E3%83%8D%E3%83%AB%E3%81%AB%E3%82%83%E3%82%93" target="_blank">官方影音藝廊 ↗</a></li>
@@ -568,6 +573,30 @@
         </div>
         
     </div>
+
+    <!-- 手機版底部快捷導覽列（僅於手機螢幕顯示，電腦版完全隱藏） -->
+    <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="手機快捷導覽">
+        <button type="button" class="mbn-item nav-active" data-mnav="home" onclick="mobileNavSwitch('home')">
+            <span class="mbn-ico">🏠</span>
+            <span class="mbn-txt">圖鑑</span>
+        </button>
+        <button type="button" class="mbn-item" data-mnav="enemies" onclick="mobileNavSwitch('enemies')">
+            <span class="mbn-ico">👾</span>
+            <span class="mbn-txt">敵人</span>
+        </button>
+        <button type="button" class="mbn-item" data-mnav="gacha" onclick="mobileNavSwitch('gacha')">
+            <span class="mbn-ico">🎰</span>
+            <span class="mbn-txt">扭蛋</span>
+        </button>
+        <button type="button" class="mbn-item" data-mnav="materials" onclick="mobileNavSwitch('materials')">
+            <span class="mbn-ico">🗺️</span>
+            <span class="mbn-txt">關卡</span>
+        </button>
+        <button type="button" class="mbn-item" data-mnav="widgets" onclick="mobileJumpToWidgets()">
+            <span class="mbn-ico">🎲</span>
+            <span class="mbn-txt">小工具</span>
+        </button>
+    </nav>
 
     <script src="cats-info.js"></script>
     <script src="enemies-data.js"></script>
