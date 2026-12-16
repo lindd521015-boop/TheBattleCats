@@ -3008,8 +3008,16 @@ body[data-theme="dark"] {
 }
 
 /* ==========================================================================
-   18. RWD 響應式支援（平板與手機也超好看）
+   18. RWD 響應式支援與手機觀看模式（電腦版維持原樣，手機自動切換專屬模式）
    ========================================================================== */
+
+/* 電腦版隱藏手機專用控制元件 */
+.mobile-menu-toggle,
+.mobile-only-subitem,
+.mobile-bottom-nav {
+    display: none;
+}
+
 @media (max-width: 1260px) {
     .cat-grid {
         grid-template-columns: repeat(4, 1fr);
@@ -3019,7 +3027,15 @@ body[data-theme="dark"] {
 @media (max-width: 980px) {
     .content-wrapper {
         flex-direction: column;
+        align-items: stretch;
         padding: 18px;
+    }
+    /* 修復直向排版時 flex: 1 1 0 導致 #main 高度被壓縮裁切的問題 */
+    #main {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+        overflow: visible;
     }
     #side-nav {
         width: 100%;
@@ -3036,46 +3052,787 @@ body[data-theme="dark"] {
     }
 }
 
-@media (max-width: 720px) {
+/* --- 手機專屬觀看模式（<= 768px） --- */
+@media (max-width: 768px) {
+    body {
+        background-attachment: scroll;
+        padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+        overflow-x: hidden;
+    }
+
     #container {
-        width: calc(100% - 14px);
-        margin: 8px auto 18px;
-        border-radius: 12px;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+        box-shadow: none;
     }
+
+    /* 1. 精簡版手機標頭 */
+    #header {
+        padding: 14px 12px 12px;
+        border-bottom-width: 3px;
+    }
+
+    .header-inner {
+        gap: 6px;
+    }
+
+    .header-title-row {
+        gap: 8px;
+        justify-content: center;
+    }
+
+    .header-mascot-badge {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border-width: 2px;
+        box-shadow: 0 2px 0 #1F2937;
+    }
+
+    .header-mascot-badge img {
+        width: 32px;
+        height: 32px;
+    }
+
     #header h1 {
-        font-size: 23px;
-        letter-spacing: 1px;
+        font-size: clamp(17px, 4.9vw, 22px);
+        letter-spacing: 0.5px;
+        line-height: 1.25;
+        white-space: nowrap;
     }
+
+    .header-subtitle {
+        font-size: 11px;
+        padding: 4px 10px;
+        gap: 4px 10px;
+        border-radius: 12px;
+        letter-spacing: 0.2px;
+        line-height: 1.4;
+    }
+
+    .header-subtitle > span:nth-child(even) {
+        display: none;
+    }
+
     .header-peek-cat {
         display: none;
     }
-    .cat-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
+
+    /* 2. 手機固定精簡導覽列 + 收合式漢堡選單 */
+    #top-nav {
+        padding: 6px 10px;
+        min-height: 48px;
+        gap: 6px;
+        justify-content: space-between;
+        align-items: center;
     }
-    #side-nav {
-        grid-template-columns: 1fr;
+
+    .mobile-menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        order: 1;
+        background: rgba(255, 255, 255, 0.13);
+        color: #FFFFFF;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 10px;
+        padding: 6px 11px;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.18s ease, color 0.18s ease;
     }
-    .category-grid,
-    .gacha-link-grid,
-    .about-card-grid,
-    .stage-select-row {
-        grid-template-columns: 1fr;
+
+    .mobile-menu-toggle[aria-expanded="true"] {
+        background: var(--nav-hover-bg);
+        color: var(--nav-hover-ink);
+        border-color: transparent;
     }
-    .detail-stats-grid {
-        grid-template-columns: repeat(2, 1fr);
+
+    .hamburger-icon {
+        display: inline-flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 16px;
+        height: 12px;
     }
-    .stage-info-grid {
-        grid-template-columns: repeat(2, 1fr);
+
+    .hamburger-icon span {
+        display: block;
+        width: 100%;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+        transition: transform 0.2s ease, opacity 0.2s ease;
     }
+
+    #top-nav.mobile-menu-open .hamburger-icon span:nth-child(1) {
+        transform: translateY(5px) rotate(45deg);
+    }
+
+    #top-nav.mobile-menu-open .hamburger-icon span:nth-child(2) {
+        opacity: 0;
+    }
+
+    #top-nav.mobile-menu-open .hamburger-icon span:nth-child(3) {
+        transform: translateY(-5px) rotate(-45deg);
+    }
+
+    .nav-utilities {
+        order: 2;
+        padding: 0;
+        gap: 6px;
+    }
+
+    .nav-pill-btn {
+        padding: 5px 9px;
+        font-size: 11.5px;
+    }
+
+    .menu {
+        order: 3;
+        width: 100%;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 3px;
+        padding: 8px 0 4px;
+        margin-top: 4px;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+        max-height: calc(100vh - 130px);
+        overflow-y: auto;
+    }
+
+    #top-nav.mobile-menu-open .menu {
+        display: flex;
+    }
+
+    .menu > li {
+        width: 100%;
+    }
+
+    .menu > li > a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        height: auto;
+        line-height: 1.35;
+        padding: 11px 12px;
+        border-radius: 9px;
+        border-bottom: none;
+        font-size: 14px;
+    }
+
+    .menu li:hover .submenu {
+        display: none;
+    }
+
+    .menu li.submenu-open > .submenu {
+        display: block;
+        position: static;
+        width: 100%;
+        min-width: 0;
+        border-radius: 9px;
+        margin: 3px 0 4px;
+        padding: 4px 0;
+        box-shadow: none;
+        background: rgba(0, 0, 0, 0.24);
+        border: 1px solid var(--nav-sub-border);
+    }
+
+    .mobile-only-subitem {
+        display: block;
+    }
+
+    .submenu a {
+        padding: 9px 20px;
+        font-size: 13.5px;
+    }
+
+    /* 3. 角色行進跑馬燈精簡 + 底部跨頁行進角色（等比縮小並貼齊底部導覽列上方） */
+    .cat-world-runner {
+        bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+        height: 100px;
+        z-index: 550;
+    }
+
+    .cat-world-solo {
+        bottom: 0;
+    }
+
+    .cat-world-solo.is-slow {
+        bottom: 2px;
+    }
+
+    .cat-world-runner .cat-parade-unit {
+        transform: scale(0.56);
+        transform-origin: bottom center;
+    }
+
+    .cat-parade-strip {
+        height: 76px;
+    }
+
+    .cat-parade-strip::after {
+        height: 8px;
+    }
+
+    .cat-parade-group {
+        gap: 16px;
+        padding-right: 16px;
+        padding-bottom: 5px;
+    }
+
+    .cat-parade-unit {
+        transform: scale(0.72);
+        transform-origin: bottom center;
+    }
+
+    .cat-parade-label {
+        display: none;
+    }
+
+    /* 4. 主內容區與公告列 */
+    .content-wrapper {
+        padding: 10px 10px 14px;
+        gap: 14px;
+    }
+
+    #main {
+        padding: 13px 11px;
+        border-radius: 12px;
+    }
+
+    .marquee-container {
+        padding: 5px 8px 5px 5px;
+        gap: 7px;
+        margin-bottom: 12px;
+        border-radius: 9px;
+    }
+
+    .marquee-badge {
+        font-size: 11px;
+        padding: 3px 7px;
+    }
+
+    .marquee-track {
+        min-width: 0;
+    }
+
+    .marquee-content {
+        font-size: 12.5px;
+    }
+
+    /* 5. 首頁活動輪播 Banner */
+    .banner-carousel {
+        height: 168px;
+        margin-bottom: 14px;
+        border-radius: 12px;
+    }
+
+    .banner-overlay {
+        padding: 10px 12px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .banner-tag {
+        font-size: 10px;
+        padding: 2px 7px;
+        margin-bottom: 2px;
+    }
+
+    .banner-overlay h3 {
+        font-size: 14.5px;
+        line-height: 1.3;
+    }
+
+    .banner-overlay p {
+        font-size: 11.5px;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .banner-go-pill {
+        display: none;
+    }
+
+    .banner-slide.feature-slide {
+        padding: 12px 34px;
+    }
+
+    .feature-slide-text h3 {
+        font-size: 15px;
+        margin-bottom: 4px;
+    }
+
+    .feature-slide-text p {
+        font-size: 11.5px;
+        margin-bottom: 8px;
+        line-height: 1.35;
+    }
+
+    .feature-slide-cta {
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+
+    .feature-slide-cats {
+        display: none;
+    }
+
+    .banner-arrow {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+    }
+
+    .banner-arrow.prev { left: 6px; }
+    .banner-arrow.next { right: 6px; }
+
+    /* 6. 圖鑑標題、搜尋框與橫向滑動篩選列 */
+    .cat-header-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .cat-header-bar h2 {
+        font-size: 18px;
+    }
+
+    .cat-header-bar p {
+        font-size: 12px;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .search-box input {
+        font-size: 16px;
+        padding: 8px 12px;
+    }
+
+    .search-box button {
+        padding: 8px 14px;
+    }
+
+    .catalog-filter-panel,
+    .enemy-filter-section {
+        padding: 10px;
+        border-radius: 10px;
+    }
+
+    .filter-row-head {
+        gap: 6px;
+    }
+
+    .catalog-toolbar-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .catalog-select,
+    .catalog-toggle-btn {
+        font-size: 12px;
+        padding: 6px 9px;
+    }
+
+    #rarity-tabs,
+    #cat-trait-tabs,
+    #enemy-trait-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+    }
+
+    #rarity-tabs::-webkit-scrollbar,
+    #cat-trait-tabs::-webkit-scrollbar,
+    #enemy-trait-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    #rarity-tabs .rarity-tab,
+    #cat-trait-tabs .cat-trait-pill,
+    #enemy-trait-tabs .rarity-tab {
+        flex-shrink: 0;
+    }
+
     .enemy-ability-group {
         flex-direction: column;
         gap: 4px;
     }
-    .banner-carousel {
-        height: 185px;
+
+    #search-msg,
+    #enemy-search-msg {
+        text-align: left;
+        font-size: 12.5px;
     }
-    .feature-slide-cats {
+
+    /* 7. 角色卡片 2 欄手機網格 */
+    .cat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .cat-card {
+        padding: 8px 8px 9px;
+        border-radius: 10px;
+    }
+
+    .cat-card:hover {
+        transform: none;
+    }
+
+    .cat-img-frame {
+        height: 76px;
+    }
+
+    .cat-card img {
+        height: 68px;
+    }
+
+    .cat-fav-btn {
+        min-width: 28px;
+        min-height: 28px;
+        font-size: 17px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .cat-card span.cat-name {
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .cat-evo-hint {
         display: none;
+    }
+
+    /* 8. 分頁列 */
+    .pagination {
+        gap: 7px;
+        margin-top: 14px;
+        padding-top: 12px;
+    }
+
+    .page-btn {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    #page-info,
+    #enemy-page-info {
+        font-size: 12.5px;
+    }
+
+    #page-jump-input,
+    #enemy-page-jump-input {
+        width: 58px;
+        font-size: 15px;
+        padding: 6px 4px;
+    }
+
+    /* 9. 角色 / 敵人詳細頁 */
+    .detail-topbar {
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+
+    .detail-btn {
+        padding: 7px 11px;
+        font-size: 12.5px;
+    }
+
+    .detail-hero {
+        gap: 12px;
+        padding: 12px;
+        align-items: flex-start;
+    }
+
+    .detail-hero img {
+        width: 82px;
+        height: 64px;
+        flex-shrink: 0;
+    }
+
+    .detail-title {
+        font-size: 18px;
+    }
+
+    .detail-subname {
+        font-size: 12px;
+        line-height: 1.45;
+    }
+
+    .detail-form-tabs {
+        grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+        gap: 7px;
+    }
+
+    .detail-stage-card {
+        padding: 7px 5px;
+    }
+
+    .detail-stage-card img {
+        width: 64px;
+        height: 48px;
+    }
+
+    .detail-stage-name {
+        font-size: 11.5px;
+    }
+
+    .detail-lv-input {
+        font-size: 15px;
+    }
+
+    .detail-mode-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .detail-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .detail-stat-box {
+        padding: 8px 6px;
+    }
+
+    .detail-stat-value {
+        font-size: 13.5px;
+    }
+
+    .detail-tag {
+        font-size: 12px;
+        padding: 4px 9px;
+    }
+
+    .detail-ext-link {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* 10. 扭蛋模擬器與分類頁 */
+    .category-grid,
+    .gacha-link-grid,
+    .about-card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .gacha-sim-box {
+        padding: 14px 12px;
+        border-radius: 12px;
+    }
+
+    .gacha-sim-head h3 {
+        font-size: 16px;
+    }
+
+    .gacha-controls-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .gacha-options {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .gacha-options label {
+        flex-wrap: wrap;
+    }
+
+    .gacha-options select {
+        width: 100%;
+        max-width: 100%;
+        font-size: 13px;
+        padding: 7px 8px;
+    }
+
+    .gacha-roll-btns {
+        width: 100%;
+        gap: 6px;
+    }
+
+    .gacha-roll-btn {
+        flex: 1;
+        padding: 10px 8px;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .gacha-results-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .gacha-pull-card {
+        padding: 6px 4px;
+    }
+
+    .gacha-pull-card img {
+        width: 60px;
+        height: 46px;
+    }
+
+    .gacha-pull-name {
+        font-size: 11px;
+    }
+
+    /* 11. 關卡資訊頁與彈窗 */
+    .stage-select-row {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+
+    .stage-select-row select {
+        font-size: 14px;
+        padding: 9px 10px;
+    }
+
+    .stage-search-row {
+        gap: 6px;
+    }
+
+    .stage-search-row input {
+        flex: 1 1 100%;
+        min-width: 0;
+        font-size: 15px;
+    }
+
+    .stage-search-row .detail-btn {
+        flex: 1;
+    }
+
+    .stage-hero-card {
+        padding: 12px;
+    }
+
+    .stage-title-main {
+        font-size: 16px;
+    }
+
+    .stage-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .stage-table-wrap {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .stage-table {
+        font-size: 12px;
+    }
+
+    .stage-table th,
+    .stage-table td {
+        padding: 5px 6px;
+    }
+
+    .stage-table img.stage-enemy-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .stage-modal-overlay {
+        padding: 10px;
+    }
+
+    .stage-modal-card {
+        padding: 14px 12px;
+        max-height: 82vh;
+    }
+
+    /* 12. 側欄小工具與頁腳 */
+    #side-nav {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        scroll-margin-top: 56px;
+    }
+
+    .side-widget {
+        padding: 12px;
+    }
+
+    .footer-battlefield {
+        height: 50px;
+    }
+
+    #footer {
+        padding: 14px 12px 18px;
+        font-size: 12px;
+    }
+
+    /* 13. 手機底部固定快捷導覽列 */
+    .mobile-bottom-nav {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 600;
+        background: var(--nav-bg);
+        border-top: 2px solid var(--primary);
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.24);
+        justify-content: space-around;
+        align-items: stretch;
+        gap: 2px;
+    }
+
+    .mbn-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        background: transparent;
+        border: none;
+        color: rgba(249, 250, 251, 0.76);
+        padding: 5px 2px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .mbn-ico {
+        font-size: 18px;
+        line-height: 1.1;
+    }
+
+    .mbn-txt {
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
+    .mbn-item.nav-active {
+        background: var(--nav-hover-bg);
+        color: var(--nav-hover-ink);
     }
 }

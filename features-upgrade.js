@@ -59,8 +59,90 @@
     };
 
     // =========================================================================
-    // 2. 導覽列高亮與站內快速跳轉稀有度
+    // 2. 導覽列高亮、手機版漢堡選單與站內快速跳轉稀有度
     // =========================================================================
+    function isMobileViewport() {
+        return window.innerWidth <= 768;
+    }
+
+    window.closeMobileMenu = function() {
+        var nav = document.getElementById("top-nav");
+        var toggle = document.getElementById("mobile-menu-toggle");
+        if (nav) {
+            nav.classList.remove("mobile-menu-open");
+            nav.querySelectorAll(".menu > li.submenu-open").forEach(function(li) {
+                li.classList.remove("submenu-open");
+            });
+        }
+        if (toggle) {
+            toggle.setAttribute("aria-expanded", "false");
+        }
+    };
+
+    window.toggleMobileMenu = function() {
+        var nav = document.getElementById("top-nav");
+        var toggle = document.getElementById("mobile-menu-toggle");
+        if (!nav) return;
+        var isOpen = nav.classList.toggle("mobile-menu-open");
+        if (toggle) {
+            toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        }
+        if (!isOpen) {
+            nav.querySelectorAll(".menu > li.submenu-open").forEach(function(li) {
+                li.classList.remove("submenu-open");
+            });
+        }
+    };
+
+    window.handleMobileSubmenuClick = function(evt, linkEl, desktopPageId) {
+        if (evt) evt.preventDefault();
+        if (isMobileViewport()) {
+            var parentLi = linkEl ? linkEl.closest("li") : null;
+            if (parentLi) {
+                var wasOpen = parentLi.classList.contains("submenu-open");
+                var nav = document.getElementById("top-nav");
+                if (nav) {
+                    nav.querySelectorAll(".menu > li.submenu-open").forEach(function(li) {
+                        li.classList.remove("submenu-open");
+                    });
+                }
+                if (!wasOpen) {
+                    parentLi.classList.add("submenu-open");
+                }
+            }
+            return false;
+        }
+        if (desktopPageId && typeof switchContent === "function") {
+            switchContent(desktopPageId);
+        }
+        return false;
+    };
+
+    window.mobileNavSwitch = function(pageId) {
+        window.closeMobileMenu();
+        if (typeof switchContent === "function") {
+            switchContent(pageId);
+        }
+        var mainEl = document.getElementById("main");
+        if (mainEl) {
+            var nav = document.getElementById("top-nav");
+            var navH = nav ? nav.offsetHeight : 48;
+            var targetY = mainEl.getBoundingClientRect().top + window.pageYOffset - navH - 8;
+            window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+        }
+    };
+
+    window.mobileJumpToWidgets = function() {
+        window.closeMobileMenu();
+        document.querySelectorAll("#mobile-bottom-nav .mbn-item").forEach(function(btn) {
+            btn.classList.toggle("nav-active", btn.getAttribute("data-mnav") === "widgets");
+        });
+        var sideEl = document.getElementById("side-nav");
+        if (sideEl && sideEl.scrollIntoView) {
+            sideEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    };
+
     window.updateNavActiveState = function(pageId) {
         var map = {
             "home": "home",
@@ -76,9 +158,15 @@
         document.querySelectorAll("#top-nav a[data-nav]").forEach(function(a) {
             a.classList.toggle("nav-active", a.getAttribute("data-nav") === activeKey);
         });
+        var mobileKey = (activeKey === "cats" || activeKey === "about") ? "home" : activeKey;
+        document.querySelectorAll("#mobile-bottom-nav .mbn-item").forEach(function(btn) {
+            btn.classList.toggle("nav-active", btn.getAttribute("data-mnav") === mobileKey);
+        });
+        window.closeMobileMenu();
     };
 
     window.jumpToRarityInSite = function(rarityName) {
+        window.closeMobileMenu();
         if (typeof switchContent === "function") {
             switchContent("home");
         }
@@ -91,6 +179,20 @@
             titleEl.scrollIntoView({ behavior: "smooth", block: "start" });
         }
     };
+
+    document.addEventListener("click", function(e) {
+        if (!isMobileViewport()) return;
+        var nav = document.getElementById("top-nav");
+        if (nav && nav.classList.contains("mobile-menu-open") && !nav.contains(e.target)) {
+            window.closeMobileMenu();
+        }
+    });
+
+    window.addEventListener("resize", function() {
+        if (!isMobileViewport()) {
+            window.closeMobileMenu();
+        }
+    });
 
     // =========================================================================
     // 3. 首頁互動輪播 Banner
@@ -142,6 +244,29 @@
         box.addEventListener("mouseleave", function() {
             restartBannerAuto();
         });
+
+        // 手機觸控左右滑動切換輪播圖
+        var touchStartX = 0;
+        var touchStartY = 0;
+        box.addEventListener("touchstart", function(e) {
+            if (!e.touches || !e.touches.length) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            if (bannerTimer) clearInterval(bannerTimer);
+        }, { passive: true });
+        box.addEventListener("touchend", function(e) {
+            if (!e.changedTouches || !e.changedTouches.length) {
+                restartBannerAuto();
+                return;
+            }
+            var dx = e.changedTouches[0].clientX - touchStartX;
+            var dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                bannerIndex += (dx < 0 ? 1 : -1);
+                renderBannerPos();
+            }
+            restartBannerAuto();
+        }, { passive: true });
     }
 
     // =========================================================================
@@ -468,6 +593,7 @@
                 frame.appendChild(hint);
 
                 card.addEventListener("mouseenter", function() {
+                    if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) return;
                     imgEl.dataset.origSrc = baseSrc;
                     imgEl.src = evoSrc;
                 });
